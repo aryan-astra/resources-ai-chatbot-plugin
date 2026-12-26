@@ -291,9 +291,10 @@ export const Chatbot = () => {
             buildContext.displayName ? ` (${buildContext.displayName})` : ""
           }`
         : "";
-    const requestMessage = `${
-      messageWithoutLog || ANALYZE_BUILD_MESSAGE
-    }${buildDescription}`;
+    const requestMessage =
+      hasFiles && !trimmed
+        ? "Please analyze the attached file(s)."
+        : `${messageWithoutLog || ANALYZE_BUILD_MESSAGE}${buildDescription}`;
 
     const fileAttachments = attachedFiles.map(fileToAttachment);
     const displayMessage =
@@ -340,7 +341,7 @@ export const Chatbot = () => {
         filesToSend.length > 0
           ? await fetchChatbotReplyWithFiles(
               currentSessionId,
-              requestMessage || "Please analyze the attached file(s).",
+              requestMessage,
               filesToSend,
               controller.signal,
               ...(selectedProviderId === "local" ? [] : [selectedProviderId]),

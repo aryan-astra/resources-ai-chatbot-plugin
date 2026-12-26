@@ -271,6 +271,28 @@ describe("Chatbot component", () => {
   });
 
   it.each([
+    ["", "Please analyze the attached file(s)."],
+    ["   ", "Please analyze the attached file(s)."],
+    ["  Summarize this file.  ", "Summarize this file."],
+  ])("uses the correct upload prompt for input %j", async (input, prompt) => {
+    render(<Chatbot />);
+    fireEvent.click(screen.getByText(getChatbotText("toggleButtonLabel")));
+    fireEvent.click(screen.getByText(getChatbotText("createNewChat")));
+    fireEvent.click(await screen.findByText("Attach File"));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: input } });
+    fireEvent.click(screen.getByText("Send Message"));
+
+    await waitFor(() =>
+      expect(chatbotApi.fetchChatbotReplyWithFiles).toHaveBeenCalledWith(
+        "new-session-id",
+        prompt,
+        [expect.any(File)],
+        expect.anything(),
+      ),
+    );
+  });
+
+  it.each([
     ["a text message", false],
     ["a message with a file", true],
   ])(
